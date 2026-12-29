@@ -20,7 +20,7 @@
     build: BUILD,
     storageKey: 'nsp_save_v1',
     mockAdMs: 1200,
-    xhsShareHint: '完整版共 5 关，即将上架；当前为前 2 关免费试玩',
+    xhsShareHint: '完整版 5 关已上线：<a href="https://www.taptap.cn/app/1231893" target="_blank" rel="noopener">TapTap 打开试玩</a>；小红书「一只小鸭」小工具《年兽怕响》¥6.6 买断。当前为前 2 关免费试玩。',
     replayHook: '2027 除夕，这挂鞭炮你敢来点吗？',
     posterSize: { w: 750, h: 1000 }
   };

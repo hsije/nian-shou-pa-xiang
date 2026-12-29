@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1633">
+  <meta name="description" content="年兽怕响 —— 2027 丁未羊年春节放炮轻游戏。点爆竹、划一串、攒连击，用响力把年兽吓回雪夜，当上 2027 除夕守岁官！">
+  <meta name="format-detection" content="telephone=no">
+  <title>年兽怕响 · 2027 除夕守岁官</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side-deco" aria-hidden="true">
+    <div class="deco deco-left">
+      <span class="deco-seal">丁未</span>
+      <span class="deco-title">年兽怕响</span>
+      <span class="deco-sub">除夕放炮 · 吓跑年兽</span>
+    </div>
+    <div class="deco deco-right">
+      <span class="deco-year">2027</span>
+      <span class="deco-line">丁未羊年 · 除夕守岁官</span>
+      <span class="deco-foot">点爆竹 / 划一串 / 连击 ×5<br>纯前端离线 · 零外链</span>
+    </div>
+  </aside>
+
+  <main id="stage" data-state="ready" data-mode="demo">
+    <canvas id="scene" aria-label="春节雪夜小院：灯笼、福字门、成排爆竹与探头年兽。轻点或拖过爆竹即可点燃。"></canvas>
+
+    <!-- ============ HUD ============ -->
+    <header class="hud" id="hud">
+      <div class="hud-top">
+        <div class="hud-top-left">
+          <div class="level-chip" id="hud-level-chip">
+            <span class="level-chip-no" id="hud-level-no">第1关</span>
+            <span class="level-chip-name" id="hud-level-name">灶糖小试</span>
+          </div>
+          <div class="coin-chip" id="coin-chip" aria-label="铜钱">
+            <svg class="ico ico-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6b93b" stroke="#8a4b12" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff1c9" stroke-width="1.2" opacity=".7"/><rect x="9.6" y="9.6" width="4.8" height="4.8" fill="#8a4b12" stroke="#fff1c9" stroke-width="1"/></svg>
+            <span id="hud-coins">0</span>
+          </div>
+        </div>
+        <div class="hud-top-right">
+          <button class="icon-btn" id="btn-sound" type="button" aria-label="声音：开" aria-pressed="true" title="声音开关">
+            <svg class="ico ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15 8.6c1.6 1.7 1.6 5.1 0 6.8M17.8 6.2c3 3 3 8.6 0 11.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="ico ico-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.4 9.2l5 5.6m0-5.6l-5 5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-pause" type="button" aria-label="暂停" title="暂停" hidden>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-play" id="hud-play" hidden>
+        <div class="score-row">
+          <div class="score-box">
+            <div class="score-head">
+              <span class="score-label">响力</span>
+              <span class="score-value" id="hud-score">0</span>
+              <span class="score-target">/ <b id="hud-target">400</b></span>
+            </div>
+            <div class="score-bar" aria-hidden="true"><i id="score-fill"></i><span class="score-bar-shine"></span></div>
+          </div>
+          <div class="timer-box" id="timer-box">
+            <svg class="ico timer-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.4 2.6c.4 3.1-2.9 4.5-2.9 7.4 0 1.2.8 2.1 1.9 2.3-.3-2.1 1.2-3.5 2.5-4.6 2.7 2 4.3 4.4 4.3 7.2 0 3.8-2.9 6.5-6.7 6.5s-6.6-2.7-6.6-6.4c0-4.3 3.3-6.2 4.6-9.6.6-1.3 1.6-2.3 2.9-2.8z" fill="currentColor"/><path d="M12 17.4c1.5 0 2.6 1 2.6 2.4 0 1.2-.9 2.1-2.4 2.3-1.6-.1-2.7-1-2.7-2.4 0-1.3 1-2.3 2.5-2.3z" fill="#fff4de"/></svg>
+            <div class="timer-text">
+              <span class="timer-label">香火</span>
+              <span class="timer-num" id="hud-time">30</span>
+              <span class="timer-unit">秒</span>
+            </div>
+          </div>
+        </div>
+        <div class="incense-bar" aria-hidden="true"><i id="time-fill"></i><b id="time-spark"></b></div>
+      </div>
+
+      <div class="hud-status">
+        <div class="combo-badge" id="hud-combo" hidden aria-live="polite">
+          <svg class="ico combo-fire" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.4 2.6c.4 3.1-2.9 4.5-2.9 7.4 0 1.2.8 2.1 1.9 2.3-.3-2.1 1.2-3.5 2.5-4.6 2.7 2 4.3 4.4 4.3 7.2 0 3.8-2.9 6.5-6.7 6.5s-6.6-2.7-6.6-6.4c0-4.3 3.3-6.2 4.6-9.6.6-1.3 1.6-2.3 2.9-2.8z" fill="currentColor"/></svg>
+          <span class="combo-text">连击 ×<b id="combo-count">0</b></span>
+          <span class="combo-mult" id="combo-mult">1.0x</span>
+        </div>
+        <div class="boost-badge" id="hud-boost" hidden>
+          <span class="boost-star">✦</span><span>神装 ×2</span><b id="boost-left">10.0s</b>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- ============ 首屏 / 选关（无开屏、无教程弹窗） ============ -->
+    <section class="overlay overlay-ready" id="ov-ready" data-overlay="ready" aria-label="开始游戏与选关">
+      <div class="ready-head">
+        <div class="ready-eyebrow"><span class="eyebrow-orn">❖</span><span>2027 丁未羊年</span><span>·</span><span>春节放炮轻游戏</span><span class="eyebrow-orn">❖</span></div>
+        <div class="demo-ribbon" id="demo-ribbon" hidden><b>试玩版</b><span>仅开放前 2 关 · 完整版共 5 关</span></div>
+        <h1 class="game-title" aria-label="年兽怕响">
+          <span class="t-char t1">年</span><span class="t-char t2">兽</span><span class="t-char t3">怕</span><span class="t-char t4">响</span>
+          <span class="title-seal" aria-hidden="true"><i>守岁</i><i>官印</i></span>
+        </h1>
+        <p class="game-tagline">除夕放炮 · 吓跑年兽</p>
+        <div class="ready-record">
+          <span class="record-pill">最佳响力 <b id="ready-best">—</b></span>
+          <span class="record-pill">已击退年兽 <b id="ready-beasts">0 / 5</b></span>
+        </div>
+      </div>
+
+      <div class="ready-dock">
+        <div class="route" id="level-route" role="group" aria-label="关卡选择"></div>
+        <div class="ready-actions">
+          <button class="btn btn-red btn-shop" id="btn-ready-shop" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5L5.4 4h13.2L20 9.5c0 1.6-1.3 2.9-2.9 2.9-1.3 0-2.4-.8-2.8-2-.4 1.2-1.5 2-2.8 2s-2.4-.8-2.8-2c-.4 1.2-1.5 2-2.8 2C5.3 12.4 4 11.1 4 9.5z" fill="#ffcf6b"/><path d="M5.4 13v6.4h13.2V13" fill="none" stroke="#ffcf6b" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.6 19.4v-4h4.8v4" fill="none" stroke="#ffcf6b" stroke-width="1.8"/></svg>
+            <span>香火铺</span>
+          </button>
+          <div class="start-hint" id="ready-hint">
+            <span class="hint-pulse" aria-hidden="true"></span>
+            <div class="start-hint-text">
+              <b id="ready-hint-text">轻点任意处 · 点燃爆竹开响</b>
+              <small id="ready-hint-sub">目标 400 响力 · 限时 30 秒 · 划一串可连爆</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 暂停 ============ -->
+    <section class="overlay overlay-center" id="ov-pause" data-overlay="pause" hidden aria-label="暂停">
+      <div class="panel panel-pause">
+        <div class="eyebrow">歇口气</div>
+        <h2 class="panel-title">香火先别灭</h2>
+        <p class="panel-sub">年兽还在院墙外打转，喘口气再放炮。</p>
+        <div class="pause-stats">
+          <div><span>本关</span><b id="pause-level">第1关 · 灶糖小试</b></div>
+          <div><span>当前响力</span><b id="pause-score">0 / 400</b></div>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-gold btn-xl" id="btn-pause-resume" type="button">继续放炮</button>
+          <div class="panel-actions-row">
+            <button class="btn btn-ghost" id="btn-pause-shop" type="button">香火铺</button>
+            <button class="btn btn-ghost" id="btn-pause-restart" type="button">重开本关</button>
+            <button class="btn btn-ghost" id="btn-pause-home" type="button">返回选关</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 过关结算 ============ -->
+    <section class="overlay overlay-center" id="ov-pass" data-overlay="pass" hidden aria-label="过关结算">
+      <div class="panel panel-pass">
+        <div class="pass-seal" id="pass-seal" aria-hidden="true"><i>击退</i><i>年兽</i></div>
+        <div class="eyebrow" id="pass-eyebrow">第 1 关 · 灶糖小试</div>
+        <h2 class="panel-title" id="pass-title">击退年兽！</h2>
+        <p class="panel-sub" id="pass-sub">提前过关 · 香火还剩 2.4 秒</p>
+        <div class="score-hero">
+          <span class="score-hero-label">响力</span>
+          <strong id="pass-score">0</strong>
+          <span class="score-hero-target">/ 目标 <b id="pass-target">400</b></span>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span>最高连击</span><b id="pass-combo">×1</b></div>
+          <div class="stat"><span>击退年兽</span><b id="pass-beasts">1 只</b></div>
+          <div class="stat"><span>万响炮</span><b id="pass-goldens">0 发</b></div>
+        </div>
+        <div class="coin-line">
+          <svg class="ico ico-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6b93b" stroke="#8a4b12" stroke-width="1.6"/><rect x="9.6" y="9.6" width="4.8" height="4.8" fill="#8a4b12" stroke="#fff1c9" stroke-width="1"/></svg>
+          <span>本关金币</span><b id="pass-coins">+0</b>
+          <small id="pass-coins-note">响力÷10 + 过关奖励</small>
+        </div>
+        <div class="demo-note" id="demo-note" hidden></div>
+        <div class="panel-actions">
+          <button class="btn btn-gold btn-xl" id="btn-pass-next" type="button">下一关 · 扫尘迎春</button>
+          <div class="panel-actions-row">
+            <button class="btn btn-ghost" id="btn-pass-poster" type="button">晒战绩海报</button>
+            <button class="btn btn-ghost" id="btn-pass-retry" type="button">重玩本关</button>
+            <button class="btn btn-ghost" id="btn-pass-shop" type="button">香火铺</button>
+          </div>
+        </div>
+        <p class="pass-flavor" id="pass-flavor"></p>
+      </div>
+    </section>
+
+    <!-- ============ 失败 ============ -->
+    <section class="overlay overlay-center" id="ov-fail" data-overlay="fail" hidden aria-label="挑战失败">
+      <div class="panel panel-fail">
+        <div class="fail-mark" aria-hidden="true">嗷——</div>
+        <div class="eyebrow" id="fail-eyebrow">第 1 关 · 灶糖小试</div>
+        <h2 class="panel-title" id="fail-title">年兽扑门！</h2>
+        <p class="panel-sub" id="fail-sub">香火燃尽，还差 <b>120</b> 响力</p>
+        <div class="fail-score-row">
+          <span>本局响力</span><b id="fail-score">0</b><span class="fail-sep">/</span><span>目标 <b id="fail-target">400</b></span>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-gold btn-xl" id="btn-fail-retry" type="button">再试一次</button>
+          <div class="panel-actions-row">
+            <button class="btn btn-ghost" id="btn-fail-shop" type="button">香火铺</button>
+            <button class="btn btn-ghost" id="btn-fail-home" type="button">返回选关</button>
+          </div>
+        </div>
+        <p class="fail-tip" id="fail-tip">小贴士：连续点爆相邻爆竹，连击越高倍率越高，最高 ×5！</p>
+      </div>
+    </section>
+
+    <!-- ============ 海报 ============ -->
+    <section class="overlay overlay-poster" id="ov-poster" data-overlay="poster" hidden aria-label="战绩海报">
+      <div class="poster-panel">
+        <div class="poster-head">
+          <div>
+            <div class="eyebrow">战绩晒图</div>
+            <h2 class="poster-title">你的守岁战绩</h2>
+          </div>
+          <button class="icon-btn icon-btn-dark" id="btn-poster-close" type="button" aria-label="关闭海报">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="poster-frame">
+          <img id="poster-img" alt="年兽怕响 战绩海报：2027 除夕守岁官" draggable="false">
+        </div>
+        <p class="poster-tip">长按图片保存到相册 · 或点下方按钮下载</p>
+        <div class="poster-actions">
+          <button class="btn btn-gold btn-xl" id="btn-poster-save" type="button">保存战绩图</button>
+          <button class="btn btn-ghost" id="btn-poster-back" type="button">返回结算</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 香火铺 ============ -->
+    <section class="overlay overlay-center" id="ov-shop" data-overlay="shop" hidden aria-label="香火铺">
+      <div class="panel panel-shop">
+        <div class="shop-head">
+          <div>
+            <div class="eyebrow">香火铺</div>
+            <h2 class="panel-title">添些好香火</h2>
+          </div>
+          <div class="shop-coins" aria-label="当前铜钱">
+            <svg class="ico ico-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6b93b" stroke="#8a4b12" stroke-width="1.6"/><rect x="9.6" y="9.6" width="4.8" height="4.8" fill="#8a4b12" stroke="#fff1c9" stroke-width="1"/></svg>
+            <b id="shop-coins">0</b>
+          </div>
+        </div>
+        <p class="panel-sub">升级永久生效，自动存入本地存档。</p>
+        <div class="shop-list" id="shop-list"></div>
+        <div class="panel-actions">
+          <button class="btn btn-gold btn-xl" id="btn-shop-close" type="button">回到烟火里</button>
+        </div>
+        <p class="shop-note">铜钱来自每关结算：响力÷10 + 过关奖励。</p>
+      </div>
+    </section>
+
+    <!-- ============ 视频模拟遮罩（仅启用视频点的包保留） ============ -->
+
+    <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+  </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/poster.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

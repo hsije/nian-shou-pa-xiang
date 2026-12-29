@@ -20,7 +20,7 @@
     build: BUILD,
     storageKey: 'nsp_save_v1',
     mockAdMs: 1200,
-    xhsShareHint: '完整版：小红书搜索「年兽怕响」',
+    xhsShareHint: '完整版共 5 关，即将上架；当前为前 2 关免费试玩',
     replayHook: '2027 除夕，这挂鞭炮你敢来点吗？',
     posterSize: { w: 750, h: 1000 }
   };
